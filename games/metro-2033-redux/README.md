@@ -15,8 +15,12 @@ enemies, and each player has their own guns, rounds, mask and money. It installs
 `metro.exe`. A lobby in the style of the game's menu uses Steam invites and Steam's relay, so nobody opens a port; a list of
 games on the local network and a direct address work too.
 
-All of it was tested with two copies of the game on one PC, the Steam part against a stand-in for Steam. Still open: real
-Steam accounts, two PCs, and a playthrough by two people. There is no release; the zip is built from source.
+All of it was tested with two copies of the game on one PC, the Steam part against a stand-in for Steam. With one real Steam
+account the game starts from Steam, opens a lobby, lists the friends and runs a level as the host. Still open: a second real
+player, two PCs, and a playthrough by two people. The first public build is
+[v0.1.0](https://github.com/realblastex/metro2033redux-coop/releases/tag/v0.1.0).
+
+Discord and Steam show friends what is played, with nothing to set up. The co-op menu switches each of them off.
 
 ## Existing work
 
@@ -63,6 +67,10 @@ Steam accounts, two PCs, and a playthrough by two people. There is no release; t
 | who joins late sees lamps shine that are off, and no smoke or dust | no save holds scenery: in single player too it is back in its first state after loading | the host writes what differs from the level's start into the joiner's save | about 4,500 lamps, effects and running sounds in 8 levels the same after a rejoin, one lamp excepted |
 | a knife thrown by one player crashes the other's game | it starts at the thrower's first-person hands, and only a game's own player has a model of them | it leaves the other player's hand as it leaves a soldier's | knives and dynamite from either player and sticky bombs from the joiner end in the same spot and go off within 0.1 s of each other |
 | riders hang a metre behind on trains and lifts | vehicles are not networked, and a place in the world is old by the time it arrives | each game moves its own vehicle by the same inputs; a rider's place is sent relative to it | 0.01 m (median) on handcar, trolley, railcar, train and lifts |
+| more than half of the soldiers' shots are missing in the joiner's game, and the rest fly elsewhere | a copy's gun makes bursts and pauses of its own, only some of its states pass the order on, and a copy has no enemy to aim at | the copy fires what the host's soldier has fired, at the enemy the host names; what copies hit is not sent back | 483 of 483 shots in one fight, before 39 to 74 %; 1 to 4 degrees apart (median) |
+| trains, lifts and a whole car chase run apart | they are plain motions of scenery, and each game winds them on by its own clock, which every long frame holds up | the host tells the second of each long motion once a second, that of railcars five times; the joiner's game catches up smoothly | 4 to 18 ms over the whole jeep ride; trolleys 0.02 to 0.18 m, before 1 to 1.8 m |
+| a mounted gun seats both players, and nobody sees the other one turn or fire it | its script hangs "the player" on it in each game, and the gun is not networked | the script belongs to whoever takes the gun; where it points and every bullet are sent, also for soldiers at such guns | the same aim and the same shots in both games with either player and with soldiers |
+| the joiner's guns change their keys after a death or level change | a new body puts each gun into the first free slot of its kind | the host tells the old slot of each gun and which one was in hand | the same keys after a respawn, a checkpoint and a level change |
 | the host's death ends the session | loading a save right after hosting crashes | load the main menu's map in between, then the checkpoint, host again; the joiner waits and comes back by itself | seven deaths in a row in the same two processes, about 20 s each |
 | a level change crashes or loses the joiner | the client's own way loads the level without a network | keep the connection, wait for "level ready", then join again in the same process | all 27 levels one after the other in one session |
 | saves made while hosting can't be loaded | the format depends on the multiplayer flag, and the joiner's body is in them | clear the flag while the save is written, leave the body out | they load in single player too |
@@ -75,12 +83,13 @@ Steam accounts, two PCs, and a playthrough by two people. There is no release; t
 - `scripts/smoke_test.ps1` starts both, plays, and checks 11 facts from the logs, 15 with `-Respawn`: both alive, no crash, the
   joiner's body in both games, equal places, no errors, the host's tasks on the joiner's map, and with `-Respawn` that shots at the
   other player do nothing and that a killed joiner gets a new body. `-Steam` runs it through the lobby, an invite and the stand-in.
-- `lan_test.exe` and `steam_test.exe` check the LAN list and the Steam layer without the game.
+- `lan_test.exe`, `steam_test.exe` and `presence_test.exe` check the LAN list, the Steam layer and what Discord gets without the game.
 - 2026-12-26, commit `257c236`: all four runs of the smoke test passed (11 of 11 checks by address, 15 of 15 with `-Respawn`, 11 of
   11 from a chapter save, 11 of 11 with `-Steam`). All 27 levels, each with both games alive and no error line: 0 of 422 guns
   different, 0 of 2,132 things usable in one game only, 4 of 9,545 lamps different (a smoker's lighter and a welder's flame, which
   flicker), 496 of 533 animated creatures with every bone within 5 cm of the host's, 25 more than 15 cm off, and 5 of 1,275 creatures in
-  a body state that the host's had not had in the last half second.
+  a body state that the host's had not had in the last half second. The release `v0.1.0` has later changes (soldiers' shots, mounted guns,
+  long motions, presence) that were tested one by one; the four smoke tests and the walk have not been repeated with it yet.
 - Read-only tools compare the memory of both games, entity by entity: place, motion, body state, bones, guns with their rounds,
   lamps, items. They ran in all 27 levels, reached one after the other by the story's own level changes.
 - Special cases by script: the host dies (in a scene, next to enemies, right after a level change), its game is killed and started
@@ -88,15 +97,15 @@ Steam accounts, two PCs, and a playthrough by two people. There is no release; t
 
 ## How to play
 
-Build the zip with `scripts/package.ps1`. Both players extract it into the game folder and start the game from Steam. F7 opens
-the co-op menu. Guide: [docs/PLAYING.md](https://github.com/realblastex/metro2033redux-coop/blob/main/docs/PLAYING.md).
+Both players download the zip from the [release](https://github.com/realblastex/metro2033redux-coop/releases/latest), extract it
+into the game folder and start the game from Steam. F7 opens the co-op menu. Guide:
+[docs/PLAYING.md](https://github.com/realblastex/metro2033redux-coop/blob/main/docs/PLAYING.md).
 
 ## Known issues
 
-- Not tested: real Steam accounts, two PCs, more than two players.
+- Not tested: a second real player, two PCs, more than two players.
 - All 27 levels start and were sampled, none was played from start to end by two people.
 - The story follows the host: a scene that begins when somebody walks into a place waits for the host.
-- A mounted gun seats both players when one of them takes it.
 - No slow motion in co-op.
 - The mod uses fixed addresses of one `metro.exe` and stays off with any other.
 

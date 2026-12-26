@@ -609,3 +609,31 @@ out what its authors thought unimportant. In Metro 2033 Redux that is all scener
 joiner, and the smoke of a wreck was missing. Where a state is saved it may be the wrong one, "shines right now" instead of "was
 switched on". Compare the memory of both games before the joiner leaves and after it is back, class by class, and write what differs
 from the level's start into the joiner's save only (games/metro-2033-redux).
+
+153. **Count the shots of other people's copies.** An engine that networks creatures sends "he fires", and a copy still shoots as it likes.
+In Metro 2033 Redux a soldier's copy had bursts and pauses of its own, passed the order on in 4 of its 18 states, forgot the last shot
+before a reload and had no enemy to aim at: the joiner saw 39 to 74 % of the shots. One log line per shot in both games, with shooter,
+place and direction, matched by time, showed each cause; now all of them are there. Look at the damage as well: what the copies hit
+counted too, a tenth more for both players (games/metro-2033-redux).
+
+154. **Two games play the same motion at two speeds.** Trains, lifts and whole chases are often plain animations of scenery that nobody
+syncs, and each game winds them on by its own clock. Every long frame holds one of the clocks up: after a minute a hundred things of
+one level were 0.2 to 0.7 s apart, a trolley up to 1.8 m. Send the second of each long motion once a second and let the client catch up a
+little every frame: 4 to 18 ms. Read how the engine fires the events that hang on a motion before you move its second, or some get
+lost (games/metro-2033-redux).
+
+155. **Your PC has a C++ runtime that the player's PC lacks.** A DLL built with today's Visual Studio needs a Visual C++ runtime that is
+[at least as new](https://learn.microsoft.com/en-us/cpp/porting/binary-compat-2015-2017), and Steam installs only what the game asked
+for, for Metro 2033 Redux those of 2010 and 2012 (`SharedDepots` in the game's `appmanifest_<appid>.acf`). It works on every PC that has
+Visual Studio or a recent game, so no test at home finds it. Link the runtime into the DLL (`/MT`, in CMake
+`CMAKE_MSVC_RUNTIME_LIBRARY`), don't call `DisableThreadLibraryCalls` in such a DLL, and look at its imports before you ship: only DLLs of
+Windows itself should be left (games/metro-2033-redux).
+
+156. **Showing friends what you play needs no library and no work for the player.** Discord's app listens on the pipe
+`\\.\pipe\discord-ipc-0` and takes [JSON](https://github.com/discord/discord-rpc/blob/master/documentation/hard-mode.md): about 100
+lines of code and the public id of one application that the mod's owner makes once in Discord's developer portal. On Steam a mod can set
+the text under "View game info" and `steam_player_group`, which puts the players together in the friends list. A line in that list needs
+texts that the game's publisher has uploaded; ask
+`https://api.steampowered.com/ICommunityService/GetAppRichPresenceLocalization/v1/?appid=<appid>&language=english` whether there are any.
+Give the player a switch for each, and keep test copies away from Discord, or every test run shows on your profile
+(games/metro-2033-redux).
